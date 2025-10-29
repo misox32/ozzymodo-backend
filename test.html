@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ozzymodo Enhanced Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px; margin: 5px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        #result { margin-top: 20px; padding: 15px; border: 1px solid #ddd; background: #f9f9f9; border-radius: 5px; }
+        .department { margin: 10px 0; padding: 10px; border-left: 4px solid #4CAF50; background: white; }
+    </style>
+</head>
+<body>
+    <h1>🎵 Ozzymodo Enhanced Backend Tester</h1>
+    
+    <button onclick="testHealth()">Test Health</button>
+    <button onclick="testStrategy()">Test Strategy</button>
+    <button onclick="testFinancials()">Test Financials</button>
+    <button onclick="testExecute()">Test Execute Strategy</button>
+    <button onclick="testPromotion()">Test Promotion</button>
+    
+    <div id="result"></div>
+
+    <script>
+        const BASE_URL = 'http://localhost:3000';
+        
+        function logResult(data) {
+            const resultDiv = document.getElementById('result');
+            
+            if (data.strategy) {
+                let html = `<h3>🎯 Generated Strategy</h3>`;
+                html += `<p><strong>Overview:</strong> ${data.strategy.overview}</p>`;
+                html += `<p><strong>Timeline:</strong> ${data.strategy.timeline}</p>`;
+                html += `<p><strong>Total Budget:</strong> ${data.strategy.total_budget_range}</p>`;
+                
+                html += `<h4>📊 Departments:</h4>`;
+                for (const [deptName, dept] of Object.entries(data.strategy.departments)) {
+                    html += `<div class="department">`;
+                    html += `<strong>${deptName.toUpperCase()}</strong> (Budget: ${dept.total_budget})<br>`;
+                    html += `<em>${dept.objective}</em><ul>`;
+                    dept.tasks.forEach(task => {
+                        html += `<li><strong>${task.title}</strong> - ${task.description} (Due: ${task.deadline})</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                html += `<h4>📅 Key Milestones:</h4><ul>`;
+                data.strategy.key_milestones.forEach(milestone => {
+                    html += `<li>${milestone.date}: ${milestone.milestone}</li>`;
+                });
+                html += `</ul>`;
+                
+                resultDiv.innerHTML = html;
+            } else if (data.financials) {
+                let html = `<h3>💰 Financial Report</h3>`;
+                html += `<p><strong>Timeframe:</strong> ${data.financials.timeframe}</p>`;
+                html += `<p><strong>Total Revenue:</strong> $${data.financials.revenue.total}</p>`;
+                html += `<p><strong>Net Profit:</strong> $${data.financials.netProfit}</p>`;
+                
+                html += `<h4>Revenue Breakdown:</h4><ul>`;
+                for (const [source, amount] of Object.entries(data.financials.revenue)) {
+                    if (source !== 'total') html += `<li>${source}: $${amount}</li>`;
+                }
+                html += `</ul>`;
+                
+                html += `<h4>Insights:</h4><ul>`;
+                data.financials.insights.forEach(insight => {
+                    html += `<li>${insight}</li>`;
+                });
+                html += `</ul>`;
+                
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch(BASE_URL + '/health');
+                const data = await response.json();
+                logResult(data);
+            } catch (error) {
+                logResult({ error: error.message });
+            }
+        }
+
+        async function testStrategy() {
+            try {
+                const response = await fetch(BASE_URL + '/api/ozzymodo-master', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    },
+                    body: JSON.stringify({
+                        action: 'generate_strategy',
+                        artistId: 'test-artist-123',
+                        instructions: "I'm releasing a pop-rock album called Echoes on March 15, 2026. Target audience is 20-35 year olds. I want maximum streaming presence, social media buzz, press coverage, sync opportunities, and merchandise sales. Budget is moderate."
+                    })
+                });
+                const data = await response.json();
+                logResult(data);
+            } catch (error) {
+                logResult({ error: error.message });
+            }
+        }
+
+        async function testFinancials() {
+            try {
+                const response = await fetch(BASE_URL + '/api/ozzymodo-master', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    },
+                    body: JSON.stringify({
+                        action: 'generate_financials',
+                        artistId: 'test-artist-123',
+                        timeframe: 'last_quarter'
+                    })
+                });
+                const data = await response.json();
+                logResult(data);
+            } catch (error) {
+                logResult({ error: error.message });
+            }
+        }
+
+        async function testExecute() {
+            try {
+                const response = await fetch(BASE_URL + '/api/ozzymodo-master', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    },
+                    body: JSON.stringify({
+                        action: 'execute_strategy',
+                        artistId: 'test-artist-123',
+                        strategy: { overview: "Test strategy execution" }
+                    })
+                });
+                const data = await response.json();
+                logResult(data);
+            } catch (error) {
+                logResult({ error: error.message });
+            }
+        }
+
+        async function testPromotion() {
+            try {
+                const response = await fetch(BASE_URL + '/api/ozzymodo-master', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    },
+                    body: JSON.stringify({
+                        action: 'execute_promotion_strategy',
+                        artistId: 'test-artist-123',
+                        strategy: { title: "Album Promotion Campaign" }
+                    })
+                });
+                const data = await response.json();
+                logResult(data);
+            } catch (error) {
+                logResult({ error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>
